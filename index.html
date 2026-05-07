@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cut Protocol">
+<title>Cut Protocol</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#06060C;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;color:#F0F0F0}
+input,button{font-family:inherit}
+input::placeholder{color:#333}
+::-webkit-scrollbar{display:none}
+#app{min-height:100vh;max-width:480px;margin:0 auto;position:relative}
+.screen{padding:28px 16px 90px;min-height:100vh}
+button{cursor:pointer}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:16px}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chip-sm{padding:2px 8px;font-size:10px}
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(6,6,12,.97);border-top:1px solid rgba(255,255,255,.09);display:flex;padding:10px 0 28px;z-index:100}
+#bottom-nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;color:#555;transition:color .2s;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#bottom-nav button.active{color:#8BB8F0}
+#bottom-nav button svg{width:20px;height:20px}
+.ex-row{border-bottom:1px solid rgba(255,255,255,.09)}
+.ex-head{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer}
+.ex-body{display:none;padding-bottom:10px}
+.ex-body.open{display:block}
+.set-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.set-inp{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:6px 8px;color:#F0F0F0;font-size:13px;text-align:center;width:56px}
+.check-circle{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,.09);background:transparent;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.check-circle.done{background:#3DDB85;border-color:#3DDB85}
+.check-circle.done::after{content:'✓';font-size:10px;color:#000;font-weight:800}
+.check-box{width:18px;height:18px;border-radius:4px;flex-shrink:0;border:1.5px solid rgba(255,255,255,.09);background:transparent;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
+.check-box.done{background:var(--cat-col,#3DDB85);border-color:var(--cat-col,#3DDB85)}
+.check-box.done::after{content:'✓';font-size:10px;color:#000;font-weight:800}
+.meal-card{background:rgba(255,255,255,.05);border-radius:16px;margin-bottom:10px;border:1px solid rgba(255,255,255,.09);transition:all .25s}
+.meal-card.done{opacity:.5;border-color:rgba(61,219,133,.35)}
+.meal-body{display:none;padding:0 16px 14px;border-top:1px solid rgba(255,255,255,.09)}
+.meal-body.open{display:block}
+.swap-list{background:rgba(255,255,255,.03);border-radius:8px;margin:4px 0 6px;overflow:hidden;display:none}
+.swap-list.open{display:block}
+.swap-opt{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.09);color:#555}
+.swap-opt:last-child{border-bottom:none}
+.swap-opt.sel{color:#3DDB85;font-weight:700}
+.stretch-row{border-radius:14px;padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+.stretch-row.active{border-color:rgba(139,184,240,.33);background:rgba(139,184,240,.08)}
+.stretch-row.done-str{border-color:rgba(61,219,133,.33);background:rgba(61,219,133,.04)}
+.splash{position:fixed;inset:0;background:#06060C;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;cursor:pointer;text-align:center;padding:2rem}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.9}}
+.fade-in{opacity:0;transform:translateY(14px);transition:opacity 1s ease,transform 1s ease}
+.fade-in.vis{opacity:1;transform:translateY(0)}
+.progress-bar{height:4px;background:rgba(255,255,255,.09);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s}
+.ring-wrap{flex-shrink:0;transform:rotate(-90deg)}
+.day-btn{min-width:44px;padding:9px 3px;border-radius:12px;border:1px solid;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;transition:all .15s}
+.day-scroll{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;margin-bottom:16px}
+.rec-tab{flex:1;padding:7px 4px;border-radius:9px;border:1px solid rgba(255,255,255,.09);background:transparent;color:#555;font-size:11px;font-weight:700;transition:all .15s}
+.timer-card{border-radius:16px;padding:16px;margin-bottom:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.macro-pill{flex:1;background:rgba(255,255,255,.04);border-radius:10px;padding:10px;text-align:center}
+.veg-note{margin-top:8px;padding:7px 10px;background:rgba(61,219,133,.07);border-radius:8px;font-size:12px;color:#3DDB85;border:1px solid rgba(61,219,133,.2)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="splash" id="splash">
+    <div id="stars"></div>
+    <div style="position:relative;z-index:1">
+      <div class="fade-in" id="s1" style="font-size:9px;font-weight:700;letter-spacing:.22em;color:#8BB8F0;margin-bottom:20px">SUMMER 2025 · 195 LBS</div>
+      <div class="fade-in" id="s2" style="font-size:58px;font-weight:800;letter-spacing:-.04em;color:#F0F0F0;line-height:.88">CUT</div>
+      <div class="fade-in" id="s3" style="font-size:58px;font-weight:800;letter-spacing:-.04em;color:#8BB8F0;line-height:.88">PROTOCOL</div>
+      <div class="fade-in" id="s4" style="margin-top:50px;font-size:10px;color:rgba(255,255,255,.18);letter-spacing:.14em;text-transform:uppercase">Tap to begin</div>
+    </div>
+  </div>
+  <div id="main" style="display:none">
+    <div id="screen"></div>
+    <nav id="bottom-nav">
+      <button onclick="setTab('today')" id="nav-today" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        Today
+      </button>
+      <button onclick="setTab('train')" id="nav-train">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Train
+      </button>
+      <button onclick="setTab('meals')" id="nav-meals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+        Eat
+      </button>
+      <button onclick="setTab('shop')" id="nav-shop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Shop
+      </button>
+      <button onclick="setTab('supps')" id="nav-supps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="9"/><path d="M9 12h6M12 9v6"/></svg>
+        Supps
+      </button>
+    </nav>
+  </div>
+</div>
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────
+const C={bg:'#06060C',accent:'#8BB8F0',text:'#F0F0F0',muted:'#555',green:'#3DDB85',orange:'#FB923C',border:'rgba(255,255,255,.09)'};
+const DC={'PUSH':'#7EB8FF','PULL':'#A78BFA','LEGS':'#FB923C','REST':'#4B5563','CHEST + BACK':'#34D399','ARMS + SHOULDERS':'#F472B6','ABS + RECOVERY':'#888'};
+
+const SCH={
+  1:{name:'Monday',type:'PUSH',isT:true,ex:[{id:'dp',n:'DB Press',s:3,r:'8–10',m:'Chest'},{id:'fdp',n:'Flat DB Press',s:2,r:'8–10',m:'Chest'},{id:'lhcf',n:'Low to High Cable Flys',s:2,r:'12–15',m:'Chest'},{id:'cer',n:'Cable Egyptian Raises',s:2,r:'10–12',m:'Shoulders'},{id:'lr',n:'Lateral Raises',s:3,r:'10–12',m:'Shoulders'},{id:'sc',n:'Skull Crushers',s:2,r:'8 & 15',m:'Triceps'},{id:'trp',n:'Tricep Rope Pulldowns',s:1,r:'12–15',m:'Triceps'}],abs:[{id:'mabs',n:'Hanging Knee Raises',s:3,r:'12–15',m:'Core'}],cardio:{name:'Sprint Intervals',d:'15 min · 8×40yd sprints · 90s rest'}},
+  2:{name:'Tuesday',type:'PULL',isT:true,ex:[{id:'ptu',n:'Pull-Ups (assisted ok)',s:3,r:'AMRAP 1–2 RIR',m:'Back'},{id:'bbr',n:'Barbell Rows',s:3,r:'8',m:'Back'},{id:'ucp',n:'Unilateral Cable Pulldowns',s:3,r:'10–12',m:'Back'},{id:'rdc',n:'Rear Delt Cable Flys',s:3,r:'12–15',m:'Rear Delt'},{id:'prc',n:'Preacher Curl',s:3,r:'10–12',m:'Biceps'},{id:'idc',n:'Incline DB Curl',s:3,r:'10–12',m:'Biceps'}],abs:[{id:'tabs',n:'Cable Oblique Twist',s:3,r:'10–15 ea',m:'Core'}],cardio:{name:'Agility + Shuttle',d:'15 min · 5-10-5 drill ×6 · Lateral shuffle 3×30s'}},
+  3:{name:'Wednesday',type:'LEGS',isT:true,ex:[{id:'bbs',n:'BB Back Squat',s:3,r:'6–10',m:'Quads'},{id:'rdl',n:'Single-Leg RDL',s:3,r:'10 ea',m:'Hamstrings'},{id:'lp',n:'Leg Press',s:3,r:'8–10',m:'Quads'},{id:'hc',n:'Lying Hamstring Curls',s:3,r:'8–10',m:'Hamstrings'},{id:'le',n:'Leg Extensions',s:4,r:'8',m:'Quads'},{id:'cr',n:'Calf Raises',s:3,r:'8–12',m:'Calves'},{id:'ab',n:'Abductors',s:2,r:'12–15',m:'Glutes'}],abs:null,cardio:{name:'Active Recovery',d:'10 min · Easy bike or walk · HR under 130'}},
+  4:{name:'Thursday',type:'REST',isT:false,isRec:true,ex:[],abs:[{id:'tsa',n:'Sit-up to Russian Twist',s:3,r:'10–15',m:'Core'},{id:'tsl',n:'Straight Leg Lifts',s:3,r:'10',m:'Core'}],cardio:null,notes:['8–10k steps only — no structured cardio','Sleep 8+ hours tonight','Rest day macros: 1,800 kcal']},
+  5:{name:'Friday',type:'CHEST + BACK',isT:true,ex:[{id:'idp',n:'Incline DB Press',s:3,r:'8–12',m:'Chest'},{id:'pcf',n:'Push-Down Cable Flys',s:2,r:'8–10',m:'Chest'},{id:'dip',n:'Dips (weighted)',s:2,r:'8–12 + opt. failure',m:'Chest'},{id:'puf',n:'Pull-Ups',s:3,r:'6–10 + opt. failure',m:'Back'},{id:'tbr',n:'T-Bar Row',s:3,r:'8–12',m:'Back'},{id:'ulp',n:'Unilateral Lat Pulldown',s:2,r:'8–12',m:'Back'},{id:'low',n:'Low Row',s:2,r:'8–10',m:'Back'}],abs:[{id:'fabs',n:'Weighted Hanging Leg Raise',s:3,r:'10–15',m:'Core'}],cardio:{name:'Lax Conditioning',d:'20 min · Box jumps 4×5 · Broad jumps 3×5 · Sprint ladder'}},
+  6:{name:'Saturday',type:'ARMS + SHOULDERS',isT:true,ex:[{id:'rdcs',n:'Rear Delt Cable Flys',s:3,r:'10–12',m:'Rear Delt'},{id:'lrs',n:'Lateral Raises',s:3,r:'12–15',m:'Shoulders'},{id:'dips',n:'Dips',s:2,r:'Failure',m:'Triceps'},{id:'skcs',n:'Skullcrushers',s:3,r:'8–10',m:'Triceps'},{id:'satp',n:'Single-Arm Tricep Pulldown',s:2,r:'10–12',m:'Triceps'},{id:'hmc',n:'Hammer Curls',s:3,r:'10–12',m:'Biceps'},{id:'idcs',n:'Incline DB Curls',s:2,r:'10–12',m:'Biceps'}],abs:null,cardio:{name:'Lax Skills + Jog',d:'20 min · Wall ball · Footwork drills · 2mi easy jog'}},
+  0:{name:'Sunday',type:'ABS + RECOVERY',isT:false,isRec:true,ex:[{id:'wsr',n:'Sit-up to Russian Twist',s:3,r:'10–15',m:'Core'},{id:'whl',n:'Weighted Hanging Leg Raise',s:3,r:'10–15',m:'Core'},{id:'cot',n:'Cable Oblique Twist',s:3,r:'10–15 ea',m:'Core'},{id:'sll',n:'Straight Leg Lifts',s:3,r:'10',m:'Core'}],abs:null,cardio:{name:'Active Recovery Walk',d:'30 min · Easy walk · 8–10k steps'},notes:['Full recovery day — rest macros','Meal prep for the week','Early bedtime — 8+ hrs sleep']}
+};
+
+const STRETCHES=[
+  {id:'s1',name:'Cat-Cow',detail:'Deep spine mobilisation',secs:60,sets:2},
+  {id:'s2',name:'Hip Flexor Stretch',detail:'Couch or lunge — each side',secs:60,sets:2},
+  {id:'s3',name:'Pigeon Pose',detail:'Glutes and piriformis',secs:60,sets:2},
+  {id:'s4',name:'Hamstring Stretch',detail:'Seated or lying — each side',secs:45,sets:2},
+  {id:'s5',name:'Quad Stretch',detail:'Standing or prone — each side',secs:45,sets:2},
+  {id:'s6',name:'Thoracic Rotation',detail:'Thread the needle',secs:30,sets:2},
+  {id:'s7',name:'Lat Stretch',detail:'Doorframe or band',secs:30,sets:2},
+  {id:'s8',name:"Child's Pose",detail:'Full spinal decompression',secs:60,sets:1}
+];
+
+const MTD=[
+  {id:'t1',name:'Shake',tag:'Morning',kcal:635,c:62,p:59,f:18,items:[{k:'t1a',n:'Oats',amt:'45g',sw:['Rice cakes — 35g','Cream of rice — 45g dry']},{k:'t1b',n:'Whey Isolate',amt:'50g',sw:['Greek yogurt 0% — 200g','Egg whites — 200ml']},{k:'t1c',n:'Blueberries',amt:'100g',sw:['Raspberries — 100g']},{k:'t1d',n:'Strawberries',amt:'100g',sw:['Mixed berries — 100g']},{k:'t1e',n:'Natural PB',amt:'28g',sw:['Almond butter — 28g']}]},
+  {id:'t2',name:'Pre-Workout',tag:'1hr before · no veggies',kcal:590,c:93,p:50,f:5,noVeg:true,items:[{k:'t2a',n:'White Rice',amt:'240g cooked',sw:['Cream of rice — 55g dry','Rice cakes — 5 pieces']},{k:'t2b',n:'Chicken Breast',amt:'155g cooked',sw:['Turkey breast — 155g','Tuna in water — 155g']},{k:'t2c',n:'Olive Oil',amt:'5g',sw:['Avocado — 33g']}]},
+  {id:'t3',name:'Post-Workout',tag:'Within 60 min · no veggies',kcal:590,c:93,p:50,f:5,noVeg:true,items:[{k:'t3a',n:'White Rice',amt:'240g cooked',sw:['Cream of rice — 55g dry']},{k:'t3b',n:'Chicken Breast',amt:'155g cooked',sw:['Turkey breast — 155g','Tuna in water — 155g']},{k:'t3c',n:'Olive Oil',amt:'5g',sw:['Avocado — 33g']}]},
+  {id:'t4',name:'Evening Meal',tag:'Meal 4',kcal:635,c:57,p:55,f:24,items:[{k:'t4a',n:'Sweet Potato',amt:'300g raw',sw:['Regular potato — 300g raw','White rice — 190g cooked']},{k:'t4b',n:'Flank Steak',amt:'160g cooked',sw:['Sirloin — 160g cooked','90/10 Ground beef — 160g']},{k:'t4c',n:'Olive Oil',amt:'10g',sw:['Avocado — 66g']}]}
+];
+const MNT=[
+  {id:'n1',name:'Shake',tag:'Morning',kcal:545,c:40,p:57,f:18,items:[{k:'n1a',n:'Oats',amt:'20g',sw:['Rice cakes — 15g']},{k:'n1b',n:'Whey Isolate',amt:'50g',sw:['Greek yogurt 0% — 200g']},{k:'n1c',n:'Blueberries',amt:'100g',sw:['Raspberries — 100g']},{k:'n1d',n:'Strawberries',amt:'100g',sw:['Mixed berries — 100g']},{k:'n1e',n:'Natural PB',amt:'28g',sw:['Almond butter — 28g']}]},
+  {id:'n2',name:'Meal 2',tag:'Mid-morning',kcal:420,c:27,p:48,f:15,items:[{k:'n2a',n:'Red Skin Potato',amt:'160g raw',sw:['Sweet potato — 160g raw']},{k:'n2b',n:'Chicken Breast',amt:'155g cooked',sw:['Turkey breast — 155g','Tuna — 155g']},{k:'n2c',n:'Olive Oil',amt:'10g',sw:['Avocado — 66g']}]},
+  {id:'n3',name:'Meal 3',tag:'Afternoon',kcal:420,c:27,p:48,f:15,items:[{k:'n3a',n:'Red Skin Potato',amt:'160g raw',sw:['Sweet potato — 160g raw']},{k:'n3b',n:'Chicken Breast',amt:'155g cooked',sw:['Turkey breast — 155g','Tuna — 155g']},{k:'n3c',n:'Olive Oil',amt:'10g',sw:['Avocado — 66g']}]},
+  {id:'n4',name:'Evening Meal',tag:'Meal 4',kcal:415,c:3,p:48,f:24,items:[{k:'n4a',n:'Flank Steak',amt:'160g cooked',sw:['Sirloin — 160g','90/10 Ground beef — 160g']},{k:'n4b',n:'Olive Oil',amt:'10g',sw:['Avocado — 66g']}]}
+];
+const SUPS=[
+  {id:'sc',name:'Creatine',amt:'5g',when:'Post-workout or AM',note:'Daily — every day'},
+  {id:'so',name:'OxyShred',amt:'1 scoop',when:'AM fasted or pre-cardio',note:'8wk on / 2wk off'},
+  {id:'sp',name:'Pre-Workout',amt:'1 scoop',when:'20–30 min pre-session',note:'Training days only'},
+  {id:'sw2',name:'Omega-3 Fish Oil',amt:'2–4g EPA+DHA',when:'With a meal',note:'Anti-inflammatory'},
+  {id:'sk',name:'K2 + D3',amt:'Per label',when:'Morning with food',note:'Needs dietary fat'},
+  {id:'sm',name:'Pure Encaps Multi',amt:'Per label',when:'With food',note:'Covers deficit gaps'},
+  {id:'sg',name:'Magnesium Glycinate',amt:'200–400mg',when:'Before bed',note:'Add this — sleep & recovery',isNew:true}
+];
+const GROC=[
+  {cat:'Protein',col:'#FB923C',items:[{id:'g1',n:'Chicken breast',a:'~2.3 kg/wk'},{id:'g2',n:'Flank steak',a:'~1.1 kg/wk'},{id:'g3',n:'Whey Isolate',a:'bulk tub'}]},
+  {cat:'Carbs',col:'#FBBF24',items:[{id:'g4',n:'White rice',a:'2 kg/wk'},{id:'g5',n:'Sweet potato',a:'~1.3 kg/wk'},{id:'g6',n:'Red skin potato',a:'~1 kg/wk'},{id:'g7',n:'Rolled oats',a:'500g/wk'}]},
+  {cat:'Fruit',col:'#F472B6',items:[{id:'g8',n:'Blueberries',a:'700g/wk'},{id:'g9',n:'Strawberries',a:'700g/wk'}]},
+  {cat:'Fats',col:'#A78BFA',items:[{id:'g10',n:'Natural peanut butter',a:'200g/wk'},{id:'g11',n:'Extra virgin olive oil',a:'—'},{id:'g12',n:'Avocados',a:'optional'}]},
+  {cat:'Veggies',col:'#3DDB85',items:[{id:'g13',n:'Spinach / Arugula',a:'bags'},{id:'g14',n:'Broccoli',a:'—'},{id:'g15',n:'Asparagus',a:'—'},{id:'g16',n:'Zucchini',a:'—'},{id:'g17',n:'Mushrooms',a:'—'},{id:'g18',n:'Cucumber',a:'—'},{id:'g19',n:'Bell peppers',a:'—'},{id:'g20',n:'String beans',a:'—'}]},
+  {cat:'Pantry',col:'#8BB8F0',items:[{id:'g21',n:'Cooking spray',a:'—'},{id:'g22',n:'Hot sauce (zero cal)',a:'—'},{id:'g23',n:'Mustard / salsa',a:'—'},{id:'g24',n:'Low-cal seasonings',a:'—'},{id:'g25',n:'Diet soda / sparkling water',a:'—'}]}
+];
+
+// ─── STATE ───────────────────────────────────────────────────
+let ST={tab:'today',trainDay:new Date().getDay(),dayType:'td',checked:{},grocery:{},cheat:false,swaps:{},cutStart:null,oxyStart:null,water:0,weights:[],stretchDone:{},setLogs:{},recSection:'stretch'};
+
+function sv(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}}
+function ld(k,fb){try{const r=localStorage.getItem(k);return r!==null?r:fb;}catch(e){return fb;}}
+
+function loadState(){
+  try{
+    const ts=new Date().toDateString();
+    const dr=ld('cut_date',null);
+    if(dr&&dr!==ts){sv('cut_date',ts);sv('cut_checked','{}');sv('cut_cheat','false');sv('cut_water','0');sv('cut_sl','{}');}
+    else{ST.checked=JSON.parse(ld('cut_checked','{}'));if(!dr)sv('cut_date',ts);}
+    ST.dayType=ld('cut_daytype','td');
+    ST.grocery=JSON.parse(ld('cut_gr','{}'));
+    ST.cheat=ld('cut_cheat','false')==='true';
+    ST.swaps=JSON.parse(ld('cut_sw','{}'));
+    const cs=ld('cut_start',null);if(cs)ST.cutStart=cs;
+    const os=ld('cut_oxy',null);if(os)ST.oxyStart=os;
+    ST.water=parseInt(ld('cut_water','0'))||0;
+    ST.weights=JSON.parse(ld('cut_weights','[]'));
+    ST.stretchDone=JSON.parse(ld('cut_sd','{}'));
+    ST.setLogs=JSON.parse(ld('cut_sl','{}'));
+  }catch(e){}
+}
+
+// ─── TIMERS (global, survive re-renders) ─────────────────────
+const TIMERS={};
+function clearAllTimers(){Object.keys(TIMERS).forEach(k=>{clearInterval(TIMERS[k].iv);});}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function chip(label,color,small){
+  return `<span class="chip${small?' chip-sm':''}" style="background:${color}22;color:${color};border:1px solid ${color}44">${label}</span>`;
+}
+function ring(pct,color,size,label){
+  size=size||60;pct=Math.min(1,Math.max(0,pct||0));
+  const r=size*0.38,circ=2*Math.PI*r,off=circ*(1-pct);
+  const lbl=label||`${Math.round(pct*100)}%`;
+  return `<svg class="ring-wrap" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="3"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" style="transition:stroke-dashoffset .5s"/>
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="#F0F0F0" font-size="${label?10:13}" font-weight="700" font-family="system-ui" transform="rotate(90,${size/2},${size/2})">${lbl}</text>
+  </svg>`;
+}
+function fmtTime(secs){const m=Math.floor(secs/60),s=secs%60;return `${m}:${String(s).padStart(2,'0')}`;}
+function allExForDay(sc){return[...(sc.ex||[]),...(sc.abs||[])];}
+function doneSetsForDay(sc){return allExForDay(sc).reduce((a,ex)=>{const l=ST.setLogs[ex.id]||[];return a+l.filter(x=>x.done).length;},0);}
+function totalSetsForDay(sc){return allExForDay(sc).reduce((a,ex)=>a+ex.s,0);}
+
+// ─── SET LOGGER ──────────────────────────────────────────────
+function renderSetLogger(ex){
+  const logs=ST.setLogs[ex.id]||[];
+  const done=logs.filter(l=>l.done).length>=ex.s;
+  let sets='';
+  logs.forEach((l,i)=>{
+    sets+=`<div class="set-row">
+      <div class="check-circle${l.done?' done':''}" onclick="toggleSetDone('${ex.id}',${i})"></div>
+      <span style="font-size:11px;color:#555;min-width:40px">Set ${i+1}</span>
+      <input class="set-inp" value="${l.w||''}" placeholder="lbs" oninput="updateSet('${ex.id}',${i},'w',this.value)">
+      <span style="color:#555;font-size:12px">×</span>
+      <input class="set-inp" value="${l.r||''}" placeholder="reps" oninput="updateSet('${ex.id}',${i},'r',this.value)">
+    </div>`;
+  });
+  return `<div class="ex-row">
+    <div class="ex-head" onclick="toggleEx('${ex.id}')">
+      <div class="check-circle${done?' done':''}"></div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;color:${done?'#555':'#F0F0F0'};text-decoration:${done?'line-through':'none'}">${ex.n}</div>
+        <div style="font-size:12px;color:#555;margin-top:1px">${ex.s} sets · ${ex.r} · ${ex.m}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${logs.length?`<span style="font-size:11px;color:${done?C.green:C.accent};font-weight:700">${logs.filter(l=>l.done).length}/${ex.s}</span>`:''}
+        <span style="color:#555;font-size:16px" id="arr-${ex.id}">⌄</span>
+      </div>
+    </div>
+    <div class="ex-body" id="exb-${ex.id}">
+      ${sets}
+      <button onclick="addSet('${ex.id}')" style="background:none;border:1px dashed rgba(255,255,255,.09);border-radius:8px;padding:6px 14px;font-size:12px;color:#555;margin-top:2px">+ Add set</button>
+    </div>
+  </div>`;
+}
+
+function toggleEx(id){
+  const b=document.getElementById('exb-'+id);
+  const a=document.getElementById('arr-'+id);
+  if(!b)return;
+  b.classList.toggle('open');
+  if(a)a.style.transform=b.classList.contains('open')?'rotate(180deg)':'none';
+}
+function addSet(id){
+  if(!ST.setLogs[id])ST.setLogs[id]=[];
+  ST.setLogs[id].push({w:'',r:'',done:false});
+  sv('cut_sl',ST.setLogs);
+  // re-render just the set list area
+  const b=document.getElementById('exb-'+id);
+  if(!b)return;
+  const ex=findEx(id);if(!ex)return;
+  const logs=ST.setLogs[id];
+  let sets='';
+  logs.forEach((l,i)=>{
+    sets+=`<div class="set-row">
+      <div class="check-circle${l.done?' done':''}" onclick="toggleSetDone('${id}',${i})"></div>
+      <span style="font-size:11px;color:#555;min-width:40px">Set ${i+1}</span>
+      <input class="set-inp" value="${l.w||''}" placeholder="lbs" oninput="updateSet('${id}',${i},'w',this.value)">
+      <span style="color:#555;font-size:12px">×</span>
+      <input class="set-inp" value="${l.r||''}" placeholder="reps" oninput="updateSet('${id}',${i},'r',this.value)">
+    </div>`;
+  });
+  b.innerHTML=sets+`<button onclick="addSet('${id}')" style="background:none;border:1px dashed rgba(255,255,255,.09);border-radius:8px;padding:6px 14px;font-size:12px;color:#555;margin-top:2px">+ Add set</button>`;
+  b.classList.add('open');
+  updateProgress();
+}
+function toggleSetDone(id,i){
+  if(!ST.setLogs[id])return;
+  ST.setLogs[id][i].done=!ST.setLogs[id][i].done;
+  sv('cut_sl',ST.setLogs);
+  const circles=document.querySelectorAll(`#exb-${id} .check-circle`);
+  if(circles[i])circles[i].classList.toggle('done',ST.setLogs[id][i].done);
+  updateProgress();
+}
+function updateSet(id,i,field,val){
+  if(!ST.setLogs[id])return;
+  ST.setLogs[id][i][field]=val;
+  sv('cut_sl',ST.setLogs);
+}
+function findEx(id){
+  for(let d in SCH){const sc=SCH[d];const all=allExForDay(sc);const e=all.find(x=>x.id===id);if(e)return e;}return null;
+}
+function updateProgress(){
+  // update stat tiles
+  const today=new Date().getDay();const sc=SCH[today];
+  const allEx=allExForDay(sc);
+  const ds=doneSetsForDay(sc),ts=totalSetsForDay(sc);
+  const meals=sc.isT?MTD:MNT;
+  const mDone=meals.filter(m=>ST.checked[m.id]).length;
+  const sDone=SUPS.filter(s=>ST.checked[s.id]).length;
+  ['sets','meals','supps','water'].forEach((k,idx)=>{
+    const tile=document.getElementById('tile-'+k);
+    if(!tile)return;
+    const vals=[`${ds}/${ts}`,`${mDone}/${meals.length}`,`${sDone}/${SUPS.length}`,`${ST.water}/8`];
+    const pcts=[ts?ds/ts:0,mDone/meals.length,sDone/SUPS.length,ST.water/8];
+    const cols=[DC[sc.type]||C.accent,C.green,'#A78BFA',C.accent];
+    tile.querySelector('.tile-val').textContent=vals[idx];
+    const svg=tile.querySelector('svg circle:last-child');
+    if(svg){const r=42*0.38,circ=2*Math.PI*r;svg.setAttribute('stroke-dashoffset',circ*(1-pcts[idx]));}
+  });
+}
+
+// ─── RECOVERY ────────────────────────────────────────────────
+function renderStretchRow(s){
+  const done=!!ST.stretchDone[s.id];
+  const t=TIMERS['str-'+s.id]||{active:false,rem:s.secs,set:1};
+  const pct=done?1:t.active?(s.secs-t.rem)/s.secs:0;
+  return `<div class="stretch-row${t.active?' active':''}${done?' done-str':''}" id="strrow-${s.id}">
+    ${ring(pct,done?C.green:t.active?C.accent:'rgba(255,255,255,.09)',44,done?'✓':t.active?`${t.rem>=60?Math.floor(t.rem/60)+'m':''}${t.rem%60}s`:null)}
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:600;color:${done?'#555':'#F0F0F0'};text-decoration:${done?'line-through':'none'}">${s.name}</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">${s.sets} set${s.sets>1?'s':''} · ${s.secs}s · ${s.detail}</div>
+      ${t.active&&!done?`<div style="font-size:11px;color:${C.accent};margin-top:2px;font-weight:700">Set ${t.set} of ${s.sets}</div>`:''}
+    </div>
+    ${done?'':`<button onclick="toggleStretch('${s.id}')" style="padding:7px 13px;border-radius:10px;border:1px solid ${t.active?'rgba(255,255,255,.09)':`${C.accent}55`};background:${t.active?'rgba(255,255,255,.04)':`${C.accent}18`};font-size:12px;font-weight:700;color:${t.active?'#555':C.accent};flex-shrink:0">
+      ${t.active?'Pause':t.rem<s.secs?'Resume':'Start'}
+    </button>`}
+  </div>`;
+}
+function toggleStretch(sid){
+  const s=STRETCHES.find(x=>x.id===sid);if(!s)return;
+  if(!TIMERS['str-'+sid])TIMERS['str-'+sid]={active:false,rem:s.secs,set:1};
+  const t=TIMERS['str-'+sid];
+  if(t.active){clearInterval(t.iv);t.active=false;}
+  else{
+    t.active=true;
+    t.iv=setInterval(()=>{
+      t.rem--;
+      updateStretchUI(sid,s);
+      if(t.rem<=0){
+        clearInterval(t.iv);t.active=false;
+        if(t.set<s.sets){setTimeout(()=>{t.set++;t.rem=s.secs;updateStretchUI(sid,s);},400);}
+        else{ST.stretchDone[sid]=true;sv('cut_sd',ST.stretchDone);updateStretchUI(sid,s);}
+      }
+    },1000);
+  }
+  updateStretchUI(sid,s);
+}
+function updateStretchUI(sid,s){
+  const row=document.getElementById('strrow-'+sid);if(!row)return;
+  const done=!!ST.stretchDone[sid];
+  const t=TIMERS['str-'+sid]||{active:false,rem:s.secs,set:1};
+  const pct=done?1:t.active?(s.secs-t.rem)/s.secs:0;
+  row.className='stretch-row'+(t.active?' active':'')+(done?' done-str':'');
+  row.innerHTML=`${ring(pct,done?C.green:t.active?C.accent:'rgba(255,255,255,.09)',44,done?'✓':t.active?`${t.rem>=60?Math.floor(t.rem/60)+'m':''}${t.rem%60}s`:null)}
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:600;color:${done?'#555':'#F0F0F0'};text-decoration:${done?'line-through':'none'}">${s.name}</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">${s.sets} set${s.sets>1?'s':''} · ${s.secs}s · ${s.detail}</div>
+      ${t.active&&!done?`<div style="font-size:11px;color:${C.accent};margin-top:2px;font-weight:700">Set ${t.set} of ${s.sets}</div>`:''}
+    </div>
+    ${done?'':`<button onclick="toggleStretch('${sid}')" style="padding:7px 13px;border-radius:10px;border:1px solid ${t.active?'rgba(255,255,255,.09)':`${C.accent}55`};background:${t.active?'rgba(255,255,255,.04)':`${C.accent}18`};font-size:12px;font-weight:700;color:${t.active?'#555':C.accent};flex-shrink:0">
+      ${t.active?'Pause':t.rem<s.secs?'Resume':'Start'}
+    </button>`}`;
+}
+
+function renderSessionTimer(tid,title,color,totalSecs,rounds){
+  if(!TIMERS[tid])TIMERS[tid]={active:false,rem:totalSecs,round:1,resting:false,done:false};
+  const t=TIMERS[tid];
+  const REST=120;
+  const pct=t.done?1:t.resting?1-t.rem/REST:1-(t.rem/totalSecs);
+  return `<div class="timer-card" id="tc-${tid}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;color:${color}">${title}</div>
+      ${chip(t.done?'Complete':`Round ${t.round}/${rounds}`,t.done?C.green:color,true)}
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+      ${ring(pct,t.done?C.green:t.resting?C.muted:color,68,t.done?'✓':fmtTime(t.rem))}
+      <div style="flex:1">
+        <div style="font-size:26px;font-weight:800;color:${t.done?C.green:t.resting?'#555':color};letter-spacing:-.02em">${t.done?'Done!':t.resting?'Rest':'Active'}</div>
+        <div style="font-size:12px;color:#555;margin-top:2px">${t.resting?`Rest before round ${t.round+1}`:title==='Sauna'?'170–190°F · 15 min per round':'50–60°F · Full immersion'}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      ${!t.done?`<button onclick="toggleTimer('${tid}',${totalSecs},${rounds})" style="flex:1;padding:11px;border-radius:12px;border:none;background:${color}33;color:${color};font-weight:800;font-size:14px">${t.active?'Pause':t.rem<totalSecs?'Resume':'Start'}</button>`:''}
+      <button onclick="resetTimer('${tid}',${totalSecs})" style="padding:11px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:none;color:#555;font-weight:700;font-size:13px">Reset</button>
+    </div>
+  </div>`;
+}
+function toggleTimer(tid,totalSecs,rounds){
+  const REST=120;
+  if(!TIMERS[tid])TIMERS[tid]={active:false,rem:totalSecs,round:1,resting:false,done:false};
+  const t=TIMERS[tid];
+  if(t.active){clearInterval(t.iv);t.active=false;}
+  else{
+    t.active=true;
+    t.iv=setInterval(()=>{
+      t.rem--;
+      if(t.rem<=0){
+        clearInterval(t.iv);t.active=false;
+        if(!t.resting&&t.round<rounds){t.resting=true;t.rem=REST;}
+        else if(t.resting){t.resting=false;t.round++;t.rem=totalSecs;}
+        else{t.done=true;}
+      }
+      updateTimerUI(tid,totalSecs,rounds);
+    },1000);
+  }
+  updateTimerUI(tid,totalSecs,rounds);
+}
+function resetTimer(tid,totalSecs){
+  const t=TIMERS[tid];if(!t)return;
+  clearInterval(t.iv);TIMERS[tid]={active:false,rem:totalSecs,round:1,resting:false,done:false};
+  const card=document.getElementById('tc-'+tid);if(!card)return;
+  // find title and color from card
+  const title=card.querySelector('div>div').textContent;
+  const color=card.querySelector('div>div').style.color;
+  const rounds=parseInt(card.querySelector('.chip').textContent.split('/')[1])||1;
+  updateTimerUI(tid,totalSecs,rounds);
+}
+function updateTimerUI(tid,totalSecs,rounds){
+  const card=document.getElementById('tc-'+tid);if(!card)return;
+  const t=TIMERS[tid];
+  const REST=120;const pct=t.done?1:t.resting?1-t.rem/REST:1-(t.rem/totalSecs);
+  const isSauna=card.querySelector('[style*="font-weight:700"]').textContent==='Sauna';
+  const color=isSauna?C.orange:C.accent;
+  card.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;color:${color}">${isSauna?'Sauna':'Cold Plunge'}</div>
+      ${chip(t.done?'Complete':`Round ${t.round}/${rounds}`,t.done?C.green:color,true)}
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+      ${ring(pct,t.done?C.green:t.resting?'#555':color,68,t.done?'✓':fmtTime(t.rem))}
+      <div style="flex:1">
+        <div style="font-size:26px;font-weight:800;color:${t.done?C.green:t.resting?'#555':color};letter-spacing:-.02em">${t.done?'Done!':t.resting?'Rest':'Active'}</div>
+        <div style="font-size:12px;color:#555;margin-top:2px">${t.resting?`Rest before round ${t.round+1}`:isSauna?'170–190°F · 15 min per round':'50–60°F · Full immersion'}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      ${!t.done?`<button onclick="toggleTimer('${tid}',${totalSecs},${rounds})" style="flex:1;padding:11px;border-radius:12px;border:none;background:${color}33;color:${color};font-weight:800;font-size:14px">${t.active?'Pause':t.rem<totalSecs?'Resume':'Start'}</button>`:''}
+      <button onclick="resetTimer('${tid}',${totalSecs})" style="padding:11px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:none;color:#555;font-weight:700;font-size:13px">Reset</button>
+    </div>`;
+}
+
+function renderRecovery(){
+  const s=ST.recSection;
+  const tabs=[{id:'stretch',l:'Stretch',c:'#A78BFA'},{id:'sauna',l:'Sauna',c:C.orange},{id:'cold',l:'Cold Plunge',c:C.accent}];
+  const done=Object.keys(ST.stretchDone).length;
+  let content='';
+  if(s==='stretch'){
+    content=STRETCHES.map(st=>renderStretchRow(st)).join('');
+  } else if(s==='sauna'){
+    content=renderSessionTimer('sauna','Sauna',C.orange,15*60,3);
+  } else {
+    content=renderSessionTimer('cold','Cold Plunge',C.accent,4*60,1);
+  }
+  return `<div class="card" style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700">Recovery Protocol</div>
+      ${s==='stretch'?`<span style="font-size:11px;color:#555">${done}/${STRETCHES.length} done</span>`:''}
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      ${tabs.map(t=>`<button class="rec-tab" onclick="setRecSection('${t.id}')" style="border-color:${s===t.id?t.c:'rgba(255,255,255,.09)'};background:${s===t.id?t.c+'1A':'transparent'};color:${s===t.id?t.c:'#555'}">${t.l}</button>`).join('')}
+    </div>
+    ${content}
+  </div>`;
+}
+function setRecSection(s){
+  ST.recSection=s;
+  const sc=document.getElementById('screen');
+  if(!sc)return;
+  const rec=sc.querySelector('#rec-block');
+  if(rec)rec.outerHTML=`<div id="rec-block">${renderRecovery()}</div>`;
+  else render();
+}
+
+// ─── WATER ───────────────────────────────────────────────────
+function renderWater(){
+  let glasses='';
+  for(let i=0;i<8;i++){
+    glasses+=`<div onclick="setWater(${i+1})" style="width:26px;height:26px;border-radius:6px;background:${i<ST.water?C.accent:`${C.accent}18`};border:1px solid ${i<ST.water?C.accent:`${C.accent}33`};cursor:pointer;transition:all .15s"></div>`;
+  }
+  return `<div class="card" style="margin-top:10px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#555;text-transform:uppercase;margin-bottom:8px">Hydration</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${glasses}</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">${ST.water}/8 glasses · target 3.5–4L</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button onclick="setWater(Math.min(10,ST.water+1))" style="width:38px;height:38px;border-radius:10px;background:${C.accent}18;border:1px solid ${C.accent}44;font-size:20px;color:${C.accent}">+</button>
+        <button onclick="setWater(Math.max(0,ST.water-1))" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);font-size:20px;color:#555">−</button>
+      </div>
+    </div>
+  </div>`;
+}
+function setWater(v){ST.water=Math.min(10,Math.max(0,v));sv('cut_water',String(ST.water));const w=document.getElementById('water-block');if(w)w.innerHTML=renderWater();updateProgress();}
+
+// ─── WEIGHT LOG ───────────────────────────────────────────────
+function renderWeightLog(){
+  const recent=ST.weights.slice(-7);
+  const trend=recent.length>=2?(recent[recent.length-1].w-recent[0].w).toFixed(1):null;
+  let chart='';
+  if(recent.length>=2){
+    const min=Math.min(...recent.map(e=>e.w))-2;
+    const max=Math.max(...recent.map(e=>e.w))+2;
+    const range=max-min||1;
+    const W=260,H=50;
+    let lines='',dots='';
+    recent.forEach((e,i)=>{
+      const x=(i/(recent.length-1))*(W-20)+10;
+      const y=H-((e.w-min)/range)*(H-8)-4;
+      if(i>0){const px=((i-1)/(recent.length-1))*(W-20)+10;const py=H-((recent[i-1].w-min)/range)*(H-8)-4;lines+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${C.accent}" stroke-width="1.5" stroke-linecap="round"/>`;}
+      dots+=`<circle cx="${x}" cy="${y}" r="${i===recent.length-1?4:2.5}" fill="${i===recent.length-1?C.accent:C.bg}" stroke="${C.accent}" stroke-width="1.5"/>`;
+    });
+    chart=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:22px;font-weight:800;letter-spacing:-.02em">${recent[recent.length-1].w} lbs</div>
+      ${trend!==null?`<div style="font-size:13px;font-weight:700;color:${parseFloat(trend)<=0?C.green:C.orange}">${parseFloat(trend)>0?'+':''}${trend} lbs</div>`:''}
+    </div>
+    <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="margin-bottom:10px">${lines}${dots}</svg>`;
+  }
+  return `<div class="card" style="margin-top:10px">
+    <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#555;text-transform:uppercase;margin-bottom:10px">Weight Log</div>
+    ${chart}
+    <div style="display:flex;gap:8px">
+      <input id="wt-inp" type="number" step="0.1" placeholder="Log weight (lbs)" style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 12px;color:#F0F0F0;font-size:15px">
+      <button onclick="logWeight()" style="padding:10px 18px;border-radius:10px;background:${C.accent};border:none;color:#000;font-weight:800;font-size:14px;white-space:nowrap">Log</button>
+    </div>
+  </div>`;
+}
+function logWeight(){
+  const inp=document.getElementById('wt-inp');if(!inp)return;
+  const w=parseFloat(inp.value);if(isNaN(w)||w<=0)return;
+  ST.weights.push({w,date:new Date().toISOString().split('T')[0]});
+  sv('cut_weights',ST.weights);inp.value='';
+  const wb=document.getElementById('weight-block');if(wb)wb.innerHTML=renderWeightLog();
+}
+
+// ─── CUT CALENDAR ─────────────────────────────────────────────
+function renderCutCal(){
+  const today=new Date();today.setHours(0,0,0,0);
+  let dayNum=null,wk=null,left=null;
+  if(ST.cutStart){const s=new Date(ST.cutStart);s.setHours(0,0,0,0);const d=Math.floor((today-s)/86400000);dayNum=d+1;wk=Math.floor(d/7)+1;left=Math.max(0,84-d);}
+  const yr=today.getFullYear(),mo=today.getMonth();
+  const fd=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate();
+  const monthName=today.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  function isCut(d){if(!ST.cutStart)return false;const s=new Date(ST.cutStart);s.setHours(0,0,0,0);const dd=new Date(yr,mo,d);dd.setHours(0,0,0,0);return dd>=s&&dd<=today;}
+  let calCells='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{calCells+=`<div style="font-size:10px;color:#555;padding:2px 0;font-weight:700;text-align:center">${d}</div>`;});
+  for(let i=0;i<fd;i++)calCells+='<div></div>';
+  for(let i=1;i<=dim;i++){const cut=isCut(i),tod=i===today.getDate(),fut=new Date(yr,mo,i)>today;
+    calCells+=`<div style="font-size:12px;font-weight:${tod?800:500};color:${fut?'rgba(255,255,255,.12)':tod?'#000':cut?C.accent:'#555'};background:${tod?C.accent:cut?`${C.accent}18`:'transparent'};border-radius:6px;padding:4px 0;text-align:center">${i}</div>`;}
+  return `<div class="card" style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#555;text-transform:uppercase">Cut Tracker</div>
+      ${ST.cutStart?`<button onclick="editCutStart()" style="background:none;border:none;font-size:11px;color:#555">Edit</button>`:`<button onclick="editCutStart()" style="background:${C.accent}22;border:1px solid ${C.accent}44;border-radius:8px;padding:4px 12px;font-size:11px;color:${C.accent};font-weight:700">Set start date</button>`}
+    </div>
+    <div id="cut-date-edit" style="display:none;margin-bottom:12px">
+      <div style="display:flex;gap:8px">
+        <input type="date" id="cut-date-inp" style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:8px 10px;color:#F0F0F0;font-size:13px">
+        <button onclick="saveCutStart()" style="background:${C.green};border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;color:#000">Save</button>
+        <button onclick="cancelCutEdit()" style="background:none;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:8px 10px;font-size:13px;color:#555">✕</button>
+      </div>
+    </div>
+    ${ST.cutStart&&dayNum!==null?`
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        ${[{v:dayNum,l:'Day',c:C.accent},{v:`Wk ${wk}`,l:'of 12',c:'#F0F0F0'},{v:left,l:'Left',c:C.green}].map(m=>`<div style="flex:1;background:rgba(255,255,255,.04);border-radius:10px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:800;color:${m.c}">${m.v}</div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.08em">${m.l}</div></div>`).join('')}
+      </div>
+      <div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill" style="background:${C.accent};width:${Math.min(100,(dayNum/84)*100)}%"></div></div>
+    `:''}
+    <div style="font-size:11px;color:#555;text-align:center;margin-bottom:6px">${monthName}</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">${calCells}</div>
+  </div>`;
+}
+function editCutStart(){const ed=document.getElementById('cut-date-edit');if(ed){ed.style.display='flex';if(ST.cutStart){const inp=document.getElementById('cut-date-inp');if(inp)inp.value=ST.cutStart;}}}
+function saveCutStart(){const inp=document.getElementById('cut-date-inp');if(!inp||!inp.value)return;ST.cutStart=inp.value;sv('cut_start',ST.cutStart);const wb=document.getElementById('cutcal-block');if(wb)wb.innerHTML=renderCutCal();}
+function cancelCutEdit(){const ed=document.getElementById('cut-date-edit');if(ed)ed.style.display='none';}
+
+// ─── SCREENS ─────────────────────────────────────────────────
+function renderToday(){
+  const today=new Date().getDay();const sc=SCH[today];
+  const dateStr=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const tc=DC[sc.type]||C.accent;
+  const allEx=allExForDay(sc);const ds=doneSetsForDay(sc),ts=totalSetsForDay(sc);
+  const meals=sc.isT?MTD:MNT;
+  const mDone=meals.filter(m=>ST.checked[m.id]).length;
+  const sDone=SUPS.filter(s=>ST.checked[s.id]).length;
+  const tot=sc.isT?{kcal:'2,450',c:265,p:205,f:65}:{kcal:'1,800',c:100,p:195,f:70};
+  const stats=[{id:'sets',l:'Sets',v:`${ds}/${ts}`,c:tc,p:ts?ds/ts:0},{id:'meals',l:'Meals',v:`${mDone}/${meals.length}`,c:C.green,p:mDone/meals.length},{id:'supps',l:'Supps',v:`${sDone}/${SUPS.length}`,c:'#A78BFA',p:sDone/SUPS.length},{id:'water',l:'Water',v:`${ST.water}/8`,c:C.accent,p:ST.water/8}];
+  let exHtml='';
+  if(allEx.length>0){
+    exHtml=`<div class="card" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:700">Today's Workout</div>
+        <span style="font-size:11px;color:#555">tap to log sets</span>
+      </div>
+      ${allEx.slice(0,4).map(ex=>renderSetLogger(ex)).join('')}
+      ${allEx.length>4?`<div style="font-size:12px;color:#555;padding-top:8px;text-align:center">+${allEx.length-4} more in Train tab</div>`:''}
+    </div>`;
+  } else {
+    exHtml=`<div class="card" style="margin-top:10px;padding:18px 16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:${sc.abs?'12px':'0'}">
+        <span style="font-size:26px">🌙</span>
+        <div><div style="font-size:15px;font-weight:700">Rest Day</div><div style="font-size:12px;color:#555;margin-top:2px">Recovery is training too</div></div>
+      </div>
+      ${sc.abs?sc.abs.map(ex=>renderSetLogger(ex)).join(''):''}
+      ${sc.notes?`<div style="border-top:1px solid rgba(255,255,255,.09);padding-top:10px;margin-top:10px">${sc.notes.map((n,i)=>`<div style="font-size:13px;color:rgba(255,255,255,.4);padding:5px 0;border-bottom:${i<sc.notes.length-1?'1px solid rgba(255,255,255,.09)':'none'}"><span style="color:${C.accent};margin-right:8px">→</span>${n}</div>`).join('')}</div>`:''}
+    </div>`;
+  }
+  return `<div class="screen">
+    <div style="font-size:11px;color:#555;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">${dateStr}</div>
+    <div style="font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px">${sc.name}</div>
+    ${chip(sc.type,tc)}
+    <div class="grid2" style="margin-top:14px">
+      ${stats.map(x=>`<div class="card" id="tile-${x.id}" style="padding:12px;display:flex;align-items:center;gap:10px">
+        ${ring(x.p,x.c,42)}
+        <div><div class="tile-val" style="font-size:17px;font-weight:800">${x.v}</div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.07em">${x.l}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700">${sc.isT?'Training':'Rest'} Day · ${tot.kcal} kcal</div>
+        ${chip(sc.isT?'TD':'NTD',sc.isT?C.green:C.accent,true)}
+      </div>
+      <div style="display:flex;gap:6px">
+        ${[{l:'C',v:tot.c,c:'#FBBF24'},{l:'P',v:tot.p,c:C.green},{l:'F',v:tot.f,c:C.orange}].map(m=>`<div class="macro-pill"><div style="font-size:17px;font-weight:800;color:${m.c}">${m.v}g</div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-top:2px">${m.l}</div></div>`).join('')}
+      </div>
+    </div>
+    ${exHtml}
+    ${sc.cardio?`<div style="background:${tc}0D;border:1px solid ${tc}33;border-radius:14px;padding:12px 14px;margin-top:10px;display:flex;gap:10px;align-items:flex-start">
+      <span style="font-size:16px;color:${tc};margin-top:2px;flex-shrink:0">⚡</span>
+      <div><div style="font-size:13px;font-weight:700;color:${tc}">${sc.cardio.name}</div><div style="font-size:12px;color:#555;margin-top:2px">${sc.cardio.d}</div></div>
+    </div>`:''}
+    ${sc.isRec?`<div id="rec-block">${renderRecovery()}</div>`:''}
+    <div id="water-block">${renderWater()}</div>
+    <div id="weight-block">${renderWeightLog()}</div>
+    <div id="cutcal-block">${renderCutCal()}</div>
+  </div>`;
+}
+
+function renderTrain(){
+  const d=ST.trainDay;const sc=SCH[d];const tc=DC[sc.type]||C.accent;
+  const allEx=allExForDay(sc);const ds=doneSetsForDay(sc),ts=totalSetsForDay(sc);
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today=new Date().getDay();
+  const daybts=days.map((day,i)=>{
+    const s=SCH[i];const c2=DC[s.type]||C.accent;const isSel=i===d;const isTdy=i===today;
+    return `<button class="day-btn" onclick="setTrainDay(${i})" style="border-color:${isSel?c2:'rgba(255,255,255,.09)'};background:${isSel?`${c2}1A`:'transparent'};color:${isSel?c2:'#555'}">
+      ${day}
+      <div style="width:5px;height:5px;border-radius:50%;background:${isTdy?c2:'rgba(255,255,255,.09)'}"></div>
+      <span style="font-size:9px">${s.type.split(/[\s+&]/)[0].substring(0,4).toUpperCase()}</span>
+    </button>`;
+  }).join('');
+  return `<div class="screen">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;text-transform:uppercase;margin-bottom:14px">Weekly Schedule</div>
+    <div class="day-scroll">${daybts}</div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><div style="font-size:22px;font-weight:800;margin-bottom:8px">${sc.name}</div>${chip(sc.type,tc)}</div>
+      ${ts>0?ring(ds/ts,tc,56,`${ds}/${ts}`):''}
+    </div>
+    ${sc.ex&&sc.ex.length?`<div class="card" style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;text-transform:uppercase;margin-bottom:4px">Exercises · log your sets</div>
+      ${sc.ex.map(ex=>renderSetLogger(ex)).join('')}
+    </div>`:''}
+    ${sc.abs&&sc.abs.length?`<div class="card" style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;text-transform:uppercase;margin-bottom:4px">Core</div>
+      ${sc.abs.map(ex=>renderSetLogger(ex)).join('')}
+    </div>`:''}
+    ${sc.cardio?`<div style="background:${tc}0D;border:1px solid ${tc}33;border-radius:14px;padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:${tc};margin-bottom:4px">${sc.cardio.name}</div>
+      <div style="font-size:12px;color:#555">${sc.cardio.d}</div>
+    </div>`:''}
+    ${sc.notes?`<div class="card" style="margin-bottom:12px">${sc.notes.map((n,i)=>`<div style="font-size:13px;color:rgba(255,255,255,.4);padding:6px 0;border-bottom:${i<sc.notes.length-1?'1px solid rgba(255,255,255,.09)':'none'}"><span style="color:${C.accent};margin-right:8px">→</span>${n}</div>`).join('')}</div>`:''}
+    ${sc.isRec?`<div id="rec-block">${renderRecovery()}</div>`:''}
+  </div>`;
+}
+function setTrainDay(d){ST.trainDay=d;render();}
+
+function renderMeals(){
+  const meals=ST.dayType==='td'?MTD:MNT;
+  const tot=ST.dayType==='td'?{kcal:'2,450',c:265,p:205,f:65}:{kcal:'1,800',c:100,p:195,f:70};
+  const done=meals.filter(m=>ST.checked[m.id]).length;
+  let mealCards='';
+  meals.forEach(meal=>{
+    const isDone=!!ST.checked[meal.id];
+    let items='';
+    meal.items.forEach(item=>{
+      const cur=ST.swaps[item.k];
+      const isSwapped=cur!=null&&cur>=0&&item.sw&&item.sw[cur];
+      const disp=isSwapped?item.sw[cur]:`${item.n} — ${item.amt}`;
+      items+=`<div style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.09)">
+        <div style="flex:1;font-size:13px;color:${isSwapped?C.accent:'rgba(255,255,255,.55)'}">
+          ${disp}${isSwapped?`<span style="font-size:10px;color:#555;margin-left:6px">swapped</span>`:''}
+        </div>
+        ${item.sw&&item.sw.length?`<button onclick="toggleSwapList('${item.k}')" style="background:none;border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:4px 10px;font-size:12px;color:#555;margin-left:8px;flex-shrink:0">↔ swap</button>`:''}
+      </div>
+      <div class="swap-list" id="swl-${item.k}">
+        <div class="swap-opt${(cur===-1||cur===undefined)?' sel':''}" onclick="selectSwap('${item.k}',-1)">${item.n} — ${item.amt} ${(cur===-1||cur===undefined)?'✓':''}</div>
+        ${item.sw.map((sw,si)=>`<div class="swap-opt${cur===si?' sel':''}" onclick="selectSwap('${item.k}',${si})">${sw} ${cur===si?'✓':''}</div>`).join('')}
+      </div>`;
+    });
+    mealCards+=`<div class="meal-card${isDone?' done':''}">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+        <div class="check-circle${isDone?' done':''}" onclick="toggleMeal('${meal.id}')"></div>
+        <div style="flex:1;cursor:pointer" onclick="toggleMealCard('${meal.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700;font-size:15px;color:${isDone?'#555':'#F0F0F0'};text-decoration:${isDone?'line-through':'none'}">${meal.name}</div>
+            <div style="font-size:13px;color:${C.accent};font-weight:700">${meal.kcal} kcal</div>
+          </div>
+          <div style="font-size:12px;color:#555;margin-top:2px">${meal.tag}</div>
+        </div>
+        <div onclick="toggleMealCard('${meal.id}')" style="color:#555;cursor:pointer;font-size:18px;line-height:1;padding-left:4px" id="marr-${meal.id}">⌄</div>
+      </div>
+      <div class="meal-body" id="mb-${meal.id}">
+        <div style="display:flex;gap:8px;margin:12px 0 10px">
+          ${[{l:'C',v:meal.c,c:'#FBBF24'},{l:'P',v:meal.p,c:C.green},{l:'F',v:meal.f,c:C.orange}].map(m=>`<div class="macro-pill" style="padding:7px"><div style="font-size:15px;font-weight:700;color:${m.c}">${m.v}g</div><div style="font-size:10px;color:#555">${m.l}</div></div>`).join('')}
+        </div>
+        ${items}
+        ${!meal.noVeg?'<div class="veg-note">+ Add 80–100g of approved veggies</div>':''}
+      </div>
+    </div>`;
+  });
+  return `<div class="screen">
+    <div style="font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px">Nutrition</div>
+    <div style="background:${ST.cheat?'rgba(251,146,60,.1)':'rgba(255,255,255,.03)'};border:1px solid ${ST.cheat?'rgba(251,146,60,.4)':'rgba(255,255,255,.09)'};border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:22px">${ST.cheat?'🔓':'🔒'}</span>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700;color:${ST.cheat?C.orange:'#F0F0F0'}">${ST.cheat?'Cheat Meal Available':'Cheat Meal Locked'}</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">${ST.cheat?'Coach approved — enjoy it':'Hold button to unlock when coach signals'}</div>
+      </div>
+      <button id="cheat-btn" style="width:44px;height:44px;border-radius:50%;border:2px solid ${ST.cheat?C.orange:'rgba(255,255,255,.09)'};background:${ST.cheat?'rgba(251,146,60,.15)':'rgba(255,255,255,.04)'};position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px">
+        <div id="cheat-fill" style="position:absolute;inset:0;background:rgba(251,146,60,.4);transform:scale(0);border-radius:50%;transform-origin:center;transition:transform .05s"></div>
+        <span style="position:relative;z-index:1">${ST.cheat?'🔓':'🔒'}</span>
+      </button>
+    </div>
+    <div style="display:flex;background:rgba(255,255,255,.04);border-radius:12px;padding:4px;margin-bottom:12px;border:1px solid rgba(255,255,255,.09)">
+      ${['td','ntd'].map(t=>`<button onclick="setDayType('${t}')" style="flex:1;padding:9px;border-radius:9px;border:none;background:${ST.dayType===t?'rgba(255,255,255,.1)':'transparent'};color:${ST.dayType===t?'#F0F0F0':'#555'};font-size:13px;font-weight:700">${t==='td'?'Training Day':'Rest Day'}</button>`).join('')}
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">${tot.kcal} kcal</div><div style="font-size:11px;color:#555;margin-top:2px">195 lbs · ${done}/${meals.length} meals</div></div>
+        ${ring(done/meals.length,C.green,52)}
+      </div>
+      <div style="display:flex;gap:8px">
+        ${[{l:'Carbs',v:tot.c,c:'#FBBF24'},{l:'Protein',v:tot.p,c:C.green},{l:'Fat',v:tot.f,c:C.orange}].map(m=>`<div class="macro-pill"><div style="font-size:17px;font-weight:800;color:${m.c}">${m.v}g</div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-top:2px">${m.l}</div></div>`).join('')}
+      </div>
+    </div>
+    ${mealCards}
+    <div style="background:rgba(61,219,133,.05);border:1px solid rgba(61,219,133,.15);border-radius:14px;padding:13px 16px;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:${C.green};text-transform:uppercase;margin-bottom:6px">Approved Veggies</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.35);line-height:1.8">Spinach · Arugula · String Beans · Peppers · Broccoli · Cucumbers · Asparagus · Zucchini · Mushrooms · Cauliflower</div>
+    </div>
+  </div>`;
+}
+function toggleMealCard(id){
+  const b=document.getElementById('mb-'+id);const a=document.getElementById('marr-'+id);
+  if(!b)return;b.classList.toggle('open');if(a)a.style.transform=b.classList.contains('open')?'rotate(180deg)':'none';
+}
+function toggleMeal(id){
+  ST.checked[id]=!ST.checked[id];sv('cut_checked',ST.checked);
+  const card=document.querySelector(`[onclick*="toggleMealCard('${id}')"]`);
+  if(card){const mc=card.closest('.meal-card');if(mc)mc.className='meal-card'+(ST.checked[id]?' done':'');}
+  const cc=document.querySelector(`[onclick="toggleMeal('${id}')"]`);
+  if(cc)cc.className='check-circle'+(ST.checked[id]?' done':'');
+  // update ring
+  const meals=ST.dayType==='td'?MTD:MNT;
+  const done=meals.filter(m=>ST.checked[m.id]).length;
+  const svg=document.querySelector('.card svg circle:last-child');// rough update
+  updateProgress();
+}
+function toggleSwapList(k){const l=document.getElementById('swl-'+k);if(l)l.classList.toggle('open');}
+function selectSwap(k,i){
+  ST.swaps[k]=i;sv('cut_sw',ST.swaps);
+  const l=document.getElementById('swl-'+k);
+  if(l){
+    l.querySelectorAll('.swap-opt').forEach((el,si)=>{
+      const idx=si===0?-1:si-1;
+      el.className='swap-opt'+(ST.swaps[k]===idx?' sel':'');
+      el.textContent=(idx===-1?`${el.textContent.replace(' ✓','').trim()}`:el.textContent.replace(' ✓','').trim())+(ST.swaps[k]===idx?' ✓':'');
+    });
+    l.classList.remove('open');
+  }
+  // update displayed ingredient
+  const meal=([...MTD,...MNT]).reduce((a,m)=>{const item=m.items.find(x=>x.k===k);return item?{meal:m,item}:a;},null);
+  if(meal){
+    const itemDiv=document.querySelector(`[onclick="toggleSwapList('${k}')"]`);
+    if(itemDiv){
+      const parent=itemDiv.closest('div');
+      if(parent){
+        const txt=parent.querySelector('[style*="font-size:13px"]');
+        if(txt){
+          const isSwapped=i>=0&&meal.item.sw&&meal.item.sw[i];
+          txt.style.color=isSwapped?C.accent:'rgba(255,255,255,.55)';
+          txt.innerHTML=(isSwapped?meal.item.sw[i]:`${meal.item.n} — ${meal.item.amt}`)+(isSwapped?`<span style="font-size:10px;color:#555;margin-left:6px">swapped</span>`:'');
+        }
+      }
+    }
+  }
+}
+function setDayType(t){ST.dayType=t;sv('cut_daytype',t);render();}
+
+function renderShop(){
+  const total=GROC.reduce((a,c)=>a+c.items.length,0);
+  const done=Object.values(ST.grocery).filter(Boolean).length;
+  let cats='';
+  GROC.forEach(cat=>{
+    let items='';
+    cat.items.forEach((item,i)=>{
+      const isDone=!!ST.grocery[item.id];
+      items+=`<div onclick="toggleGroc('${item.id}')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:${i<cat.items.length-1?'1px solid rgba(255,255,255,.09)':'none'};cursor:pointer;opacity:${isDone?.35:1};transition:opacity .2s">
+        <div class="check-box${isDone?' done':''}" style="--cat-col:${cat.col}"></div>
+        <div style="flex:1;font-size:14px;color:${isDone?'#555':'#F0F0F0'};text-decoration:${isDone?'line-through':'none'}">${item.n}</div>
+        <div style="font-size:12px;color:#555">${item.a}</div>
+      </div>`;
+    });
+    cats+=`<div style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:${cat.col}"></div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:${cat.col};text-transform:uppercase">${cat.cat}</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden">${items}</div>
+    </div>`;
+  });
+  return `<div class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+      <div style="font-size:34px;font-weight:800;letter-spacing:-.03em">Grocery</div>
+      <button onclick="resetGroc()" style="background:none;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:6px 12px;font-size:12px;color:#555;margin-top:10px">Reset</button>
+    </div>
+    <div style="font-size:13px;color:#555;margin-bottom:10px">${done}/${total} items</div>
+    <div class="progress-bar" style="margin-bottom:18px"><div class="progress-fill" style="background:${C.green};width:${(done/total)*100}%"></div></div>
+    ${cats}
+  </div>`;
+}
+function toggleGroc(id){
+  ST.grocery[id]=!ST.grocery[id];sv('cut_gr',ST.grocery);
+  const el=document.querySelector(`[onclick="toggleGroc('${id}')"]`);
+  if(!el)return;
+  const isDone=ST.grocery[id];
+  el.style.opacity=isDone?.35:1;
+  const box=el.querySelector('.check-box');if(box)box.className='check-box'+(isDone?' done':'');
+  const txt=el.querySelectorAll('div')[1];if(txt){txt.style.color=isDone?'#555':'#F0F0F0';txt.style.textDecoration=isDone?'line-through':'none';}
+  const total=GROC.reduce((a,c)=>a+c.items.length,0);
+  const done=Object.values(ST.grocery).filter(Boolean).length;
+  const fill=document.querySelector('#screen .progress-fill');if(fill)fill.style.width=`${(done/total)*100}%`;
+  const cnt=document.querySelector('#screen>[style*="margin-bottom:10px"]');if(cnt)cnt.textContent=`${done}/${total} items`;
+}
+function resetGroc(){ST.grocery={};sv('cut_gr',{});render();}
+
+function renderSupps(){
+  let oxyBlock='';
+  if(ST.oxyStart){
+    const s=new Date(ST.oxyStart);s.setHours(0,0,0,0);const t=new Date();t.setHours(0,0,0,0);
+    const d=Math.floor((t-s)/86400000);const cd=d%70;
+    let phase,wkNum,dRem;
+    if(cd<56){phase='ON';wkNum=Math.floor(cd/7)+1;dRem=56-cd;}else{phase='OFF';wkNum=Math.floor((cd-56)/7)+1;dRem=70-cd;}
+    oxyBlock=`<div style="display:flex;gap:8px;margin-top:8px">
+      ${[{v:phase,l:'Phase',c:phase==='ON'?C.orange:'#888'},{v:`${wkNum}/${phase==='ON'?8:2}`,l:'Week',c:'#F0F0F0'},{v:dRem,l:'Days left',c:'#F0F0F0'}].map(m=>`<div style="flex:1;background:rgba(255,255,255,.04);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:${m.c}">${m.v}</div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-top:2px">${m.l}</div></div>`).join('')}
+    </div>
+    <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="background:${phase==='ON'?C.orange:'#888'};width:${Math.min(100,(wkNum/(phase==='ON'?8:2))*100)}%"></div></div>
+    <div style="font-size:11px;color:#555;margin-top:5px;text-align:center">${phase==='ON'?`${dRem} days until OFF cycle`:`${dRem} days until next ON`}</div>`;
+  }
+  const done=SUPS.filter(s=>ST.checked[s.id]).length;
+  return `<div class="screen">
+    <div style="font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px">Supplements</div>
+    <div style="font-size:13px;color:#555;margin-bottom:16px">${done}/${SUPS.length} taken today</div>
+    <div style="background:${ST.oxyStart?'rgba(251,146,60,.06)':'rgba(255,255,255,.05)'};border:1px solid ${ST.oxyStart?'rgba(251,146,60,.3)':'rgba(255,255,255,.09)'};border-radius:14px;padding:14px 16px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:13px;font-weight:700">OxyShred Cycle Tracker</div>
+        ${ST.oxyStart?`<button onclick="editOxy()" style="background:none;border:none;font-size:11px;color:#555">Edit</button>`:`<button onclick="editOxy()" style="background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.4);border-radius:8px;padding:4px 12px;font-size:11px;color:${C.orange};font-weight:700">Set start</button>`}
+      </div>
+      <div id="oxy-edit" style="display:none;margin-top:10px">
+        <div style="display:flex;gap:8px">
+          <input type="date" id="oxy-inp" style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:9px 10px;color:#F0F0F0;font-size:14px">
+          <button onclick="saveOxy()" style="background:${C.green};border:none;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:700;color:#000">Save</button>
+          <button onclick="cancelOxy()" style="background:none;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:9px 12px;font-size:14px;color:#555">✕</button>
+        </div>
+      </div>
+      ${oxyBlock}
+    </div>
+    ${SUPS.map(sup=>{const isDone=!!ST.checked[sup.id];return `<div onclick="toggleSup('${sup.id}')" style="background:rgba(255,255,255,.05);border-radius:14px;margin-bottom:8px;border:1px solid ${isDone?`${C.green}44`:sup.isNew?`${C.accent}44`:'rgba(255,255,255,.09)'};display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;opacity:${isDone?.45:1};transition:all .2s">
+      <div class="check-circle${isDone?' done':''}"></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-weight:700;font-size:14px;color:${isDone?'#555':'#F0F0F0'};text-decoration:${isDone?'line-through':'none'}">${sup.name}</div>
+          ${sup.isNew&&!isDone?chip('ADD',C.accent,true):''}
+        </div>
+        <div style="font-size:12px;color:#555;margin-top:2px">${sup.when}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.2);margin-top:2px">${sup.note}</div>
+      </div>
+      <div style="font-size:12px;color:#555;max-width:70px;text-align:right">${sup.amt}</div>
+    </div>`;}).join('')}
+    <div style="background:${C.accent}0D;border:1px solid ${C.accent}28;border-radius:14px;padding:13px 16px;margin-top:4px">
+      <div style="font-size:13px;color:rgba(255,255,255,.35);line-height:1.6"><span style="color:${C.accent};font-weight:700">Note: </span>Never stack OxyShred + Pre-Workout same session. Keep total caffeine under 400mg/day.</div>
+    </div>
+  </div>`;
+}
+function editOxy(){const ed=document.getElementById('oxy-edit');if(ed){ed.style.display='flex';if(ST.oxyStart){const inp=document.getElementById('oxy-inp');if(inp)inp.value=ST.oxyStart;}}}
+function saveOxy(){const inp=document.getElementById('oxy-inp');if(!inp||!inp.value)return;ST.oxyStart=inp.value;sv('cut_oxy',ST.oxyStart);render();}
+function cancelOxy(){const ed=document.getElementById('oxy-edit');if(ed)ed.style.display='none';}
+function toggleSup(id){
+  ST.checked[id]=!ST.checked[id];sv('cut_checked',ST.checked);
+  const el=document.querySelector(`[onclick="toggleSup('${id}')"]`);
+  if(!el)return;
+  const isDone=ST.checked[id];
+  el.style.opacity=isDone?.45:1;
+  const cc=el.querySelector('.check-circle');if(cc)cc.className='check-circle'+(isDone?' done':'');
+  const nm=el.querySelector('[style*="font-weight:700"]');if(nm){nm.style.color=isDone?'#555':'#F0F0F0';nm.style.textDecoration=isDone?'line-through':'none';}
+  const done=SUPS.filter(s=>ST.checked[s.id]).length;
+  const cnt=document.querySelector('#screen>[style*="margin-bottom:16px"]');if(cnt)cnt.textContent=`${done}/${SUPS.length} taken today`;
+  updateProgress();
+}
+
+// ─── CHEAT BUTTON ─────────────────────────────────────────────
+let holdIv=null,holdPct=0;
+function initCheatBtn(){
+  const btn=document.getElementById('cheat-btn');if(!btn)return;
+  function startHold(){holdPct=0;holdIv=setInterval(()=>{holdPct+=5;const fill=document.getElementById('cheat-fill');if(fill)fill.style.transform=`scale(${holdPct/100})`;if(holdPct>=100){clearInterval(holdIv);ST.cheat=!ST.cheat;sv('cut_cheat',String(ST.cheat));render();}},50);}
+  function endHold(){clearInterval(holdIv);holdPct=0;const fill=document.getElementById('cheat-fill');if(fill)fill.style.transform='scale(0)';}
+  btn.addEventListener('mousedown',startHold);btn.addEventListener('mouseup',endHold);btn.addEventListener('mouseleave',endHold);
+  btn.addEventListener('touchstart',e=>{e.preventDefault();startHold();},{passive:false});
+  btn.addEventListener('touchend',endHold);
+}
+
+// ─── MAIN RENDER ─────────────────────────────────────────────
+function render(){
+  const sc=document.getElementById('screen');if(!sc)return;
+  const screens={today:renderToday,train:renderTrain,meals:renderMeals,shop:renderShop,supps:renderSupps};
+  sc.innerHTML=(screens[ST.tab]||renderToday)();
+  document.querySelectorAll('#bottom-nav button').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+ST.tab);if(nb)nb.classList.add('active');
+  if(ST.tab==='meals')initCheatBtn();
+  sc.scrollTop=0;
+}
+
+function setTab(t){ST.tab=t;render();}
+
+// ─── SPLASH ───────────────────────────────────────────────────
+function initSplash(){
+  const cont=document.getElementById('stars');
+  for(let i=0;i<55;i++){
+    const s=i*137.5;
+    const el=document.createElement('div');
+    el.className='star';
+    el.style.cssText=`left:${((s*7.3)%100).toFixed(1)}%;top:${((s*3.7+13)%100).toFixed(1)}%;width:${(1+(s%15)/10).toFixed(1)}px;height:${(1+(s%15)/10).toFixed(1)}px;opacity:${(0.12+((s*11)%40)/100).toFixed(2)};animation-duration:${(1.5+((s*17)%25)/10).toFixed(1)}s;animation-delay:${((s*5)%25/10).toFixed(1)}s`;
+    cont.appendChild(el);
+  }
+  setTimeout(()=>{['s1','s2','s3','s4'].forEach((id,i)=>{setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis');},i*200+300);});},100);
+  function dismiss(){
+    const sp=document.getElementById('splash');const mn=document.getElementById('main');
+    if(sp)sp.style.display='none';if(mn)mn.style.display='block';
+    render();
+  }
+  document.getElementById('splash').addEventListener('click',dismiss);
+  setTimeout(dismiss,3800);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+loadState();
+initSplash();
+</script>
+</body>
+</html>
